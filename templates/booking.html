@@ -1,447 +1,240 @@
-
 {% extends 'base.html' %}
 {% load static %}
 
 {% block content %}
+<main class="booking-page booking-redesign">
+    <section class="booking-header">
+        <span class="booking-eyebrow">PREMIUM CAR CARE</span>
+        <h1>Book Your <span>Appointment</span></h1>
+        <p>Your vehicle. Your services. Your schedule.</p>
+        <div class="booking-header-benefits">
+            <span>✓ Personalized car care</span>
+            <span>✓ Upfront pricing</span>
+            <span>✓ Smart scheduling</span>
+        </div>
+    </section>
 
-    <!-- Booking Page -->
-    <main class="booking-page">
-
-        <section class="booking-header">
-
-            <h1>Book Your Appointment</h1>
-
-            <p>
-                Choose your vehicle, services, date, and preferred time.
-            </p>
-
-        </section>
-
-        <section class="booking-container">
-
-            <form method="POST" action="{% url 'booking' %}">
-                {% csrf_token %}
-
-                
-                
-                <!-- Vehicle Selection -->
-                <div class="form-section">
-                
-                    <h2>1. Select Your Vehicle</h2>
-                
-                    {% if user.is_authenticated %}
-                
-                        <p class="form-description">
-                            Choose one of your saved vehicles.
-                        </p>
-                    
-                        {% if customer_vehicles %}
-                    
-                            <label for="saved-vehicle">
-                                My Vehicles
-                            </label>
-                        
-                            <select
-                                id="saved-vehicle"
-                                name="saved_vehicle"
-                                required
-                            >
-                                <option value="">
-                                    Select a saved vehicle
-                                </option>
-                            
-                                {% for vehicle in customer_vehicles %}
-                            
-                                    <option value="{{ vehicle.id }}">
-                                        {{ vehicle.year }}
-                                        {{ vehicle.make }}
-                                        {{ vehicle.model }}
-                                        ({{ vehicle.vehicle_type|title }})
-                                    </option>
-                                
-                                {% endfor %}
-                                
-                            </select>
-                        
-                        {% else %}
-                        
-                            <p class="availability-note">
-                                You haven't saved any vehicles yet.
-                            </p>
-                        
-                            <a href="{% url 'my_vehicles' %}">
-                                Add Your First Vehicle
-                            </a>
-                        
-                        {% endif %}
-                        
-                    {% else %}
-                        
-                        <!-- Guest vehicle selection -->
-                        
-                        <p class="form-description">
-                            Enter your vehicle information to get started.
-                        </p>
-                    
-                        <label for="vehicle-year">Vehicle Year</label>
-                        <select
-                            id="vehicle-year"
-                            name="vehicle_year"
-                            required
-                        >
-                            <option value="">Select year</option>
-                    
-                            {% for year in vehicle_years %}
-                                <option value="{{ year }}">
-                                    {{ year }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    
-                        <label for="vehicle-make">Vehicle Make</label>
-                        <select
-                            id="vehicle-make"
-                            name="vehicle_make"
-                            data-url="{% url 'vehicle_makes' %}"
-                            required
-                            disabled
-                        >
-                            <option value="">Select manufacturer</option>
-                        </select>
-                    
-                        <label for="vehicle-model">Vehicle Model</label>
-                        <select
-                            id="vehicle-model"
-                            name="vehicle_model"
-                            data-url="{% url 'vehicle_models' %}"
-                            required
-                            disabled
-                        >
-                            <option value="">Select model</option>
-                        </select>
-                    
-                        <label for="vehicle-type">Vehicle Type</label>
-                        <select
-                            id="vehicle-type"
-                            name="vehicle_type"
-                            required
-                        >
-                            <option value="">Select vehicle type</option>
-                            <option value="sedan">Sedan</option>
-                            <option value="suv">SUV</option>
-                            <option value="truck">Truck</option>
-                            <option value="coupe">Coupe</option>
-                            <option value="hatchback">Hatchback</option>
-                            <option value="van">Van</option>
-                            <option value="wagon">Wagon</option>
-                            <option value="other">Other</option>
-                        </select>
-                    
-                    {% endif %}
-                    
-                </div>
-
-
-                
-
-            
-                    <!-- Services -->
-                    <div class="form-section">
-                    
-                        <h2>2. Choose Your Services</h2>
-                    
-                        <p class="form-description">
-                            Customize your wash experience by selecting
-                            all the services you would like.
-                        </p>
-                    
-                        <div class="booking-service-grid">
-                        
-                            {% for service in available_services %}
-                            
-                        
-                                <label class="service-option">
-                                
-                                    <input
-                                        type="checkbox"
-                                        name="service"
-                                        value="{{ service.code }}"
-                                        data-price="{{ service.price_cents }}"
-                                        data-duration="{{ service.duration_minutes }}"
-                                        class="service-checkbox"
-                                        {% if service.code in preselected_services %}checked{% endif %}
-                                    >
-                                
-                                    <div class="service-card-content">
-                                    
-                                        <div class="service-image-container">
-                                        
-                                            {% with image_path="images/services/"|add:service.code|add:".jpeg" %}
-                                        
-                                                <img
-                                                    src="{% static image_path %}"
-                                                    alt=""
-                                                    class="service-image"
-                                                    loading="lazy"
-                                                >
-                                        
-                                            {% endwith %}
-                                        
-                                            <span class="service-selection-indicator">
-                                                ✓
-                                            </span>
-                                        
-                                        </div>
-                                    
-                                        <div class="service-details">
-                                        
-                                            <strong class="service-name">
-                                                {{ service.name }}
-                                            </strong>
-                                        
-                                            <div class="service-card-meta">
-                                            
-                                                <span class="service-price">
-                                                    ${{ service.price_dollars|floatformat:2 }}
-                                                </span>
-                                            
-                                                <small class="service-duration">
-                                                    {{ service.duration_minutes }} min
-                                                </small>
-                                            
-                                            </div>
-                                        
-                                        </div>
-                                    
-                                    </div>
-                                
-                                </label>
-                            
-                            {% empty %}
-                            
-                                <p>No services are currently available.</p>
-                            
-                            {% endfor %}
-                            
+    <section class="booking-container">
+        <form method="POST" action="{% url 'booking' %}" class="booking-layout">
+            {% csrf_token %}
+            <div class="booking-main-column">
+                <!-- 1. Vehicle selection -->
+                <section class="form-section booking-panel">
+                    <div class="booking-section-heading">
+                        <span class="booking-step" aria-hidden="true">01</span>
+                        <div>
+                            <h2>Select Your Vehicle</h2>
+                            <p class="form-description">Choose the vehicle you want us to take care of.</p>
                         </div>
-                    
                     </div>
-
-               
-                <!-- Customer Information -->
-                <div class="form-section">
-                
-                    <h2>Customer Information</h2>
-                
                     {% if user.is_authenticated %}
-                
-                        <!-- Logged-in customer information -->
-                        <p class="form-description">
-                            Your account information will be used
-                            for this appointment.
-                        </p>
-                    
-                        <p>
-                            <strong>Booking as:</strong>
-                            {{ user.first_name }} {{ user.last_name }}
-                        </p>
-                    
-                        <p>
-                            <strong>Email:</strong>
-                            {{ user.email }}
-                        </p>
-                    
+                        {% if customer_vehicles %}
+                            <label for="saved-vehicle">My Vehicles</label>
+                            <select id="saved-vehicle" name="saved_vehicle" required>
+                                <option value="">Select a saved vehicle</option>
+                                {% for vehicle in customer_vehicles %}
+                                    <option value="{{ vehicle.id }}">
+                                        {{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }} ({{ vehicle.vehicle_type|title }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <a class="booking-text-link" href="{% url 'my_vehicles' %}">Manage my vehicles →</a>
+                        {% else %}
+                            <p class="availability-note">You haven't saved any vehicles yet.</p>
+                            <a class="booking-text-link" href="{% url 'my_vehicles' %}">+ Add Your First Vehicle</a>
+                        {% endif %}
                     {% else %}
-                    
-                        <!-- Guest customer information -->
-                        <p class="form-description">
-                            Enter your contact information so we can
-                            send you an appointment confirmation.
-                        </p>
-                    
-                        <label for="first-name">First Name</label>
-                        <input
-                            type="text"
-                            id="first-name"
-                            name="first_name"
-                            placeholder="Enter your first name"
-                            required
-                        >
-                    
-                        <label for="last-name">Last Name</label>
-                        <input
-                            type="text"
-                            id="last-name"
-                            name="last_name"
-                            placeholder="Enter your last name"
-                            required
-                        >
-                    
-                        <label for="email">Email</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Enter your email"
-                            required
-                        >
-                    
-                        <label for="phone">Phone Number</label>
-                        <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            placeholder="Enter your phone number"
-                            required
-                        >
-                    
+                        <div class="booking-fields">
+                            <div>
+                                <label for="vehicle-year">Vehicle Year</label>
+                                <select id="vehicle-year" name="vehicle_year" required>
+                                    <option value="">Select year</option>
+                                    {% for year in vehicle_years %}
+                                        <option value="{{ year }}">{{ year }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="vehicle-make">Vehicle Make</label>
+                                <select id="vehicle-make" name="vehicle_make" data-url="{% url 'vehicle_makes' %}" required disabled>
+                                    <option value="">Select manufacturer</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="vehicle-model">Vehicle Model</label>
+                                <select id="vehicle-model" name="vehicle_model" data-url="{% url 'vehicle_models' %}" required disabled>
+                                    <option value="">Select model</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="vehicle-type">Vehicle Type</label>
+                                <select id="vehicle-type" name="vehicle_type" required>
+                                    <option value="">Select vehicle type</option>
+                                    <option value="sedan">Sedan</option>
+                                    <option value="suv">SUV</option>
+                                    <option value="truck">Truck</option>
+                                    <option value="coupe">Coupe</option>
+                                    <option value="hatchback">Hatchback</option>
+                                    <option value="van">Van</option>
+                                    <option value="wagon">Wagon</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
                     {% endif %}
-                    
-                </div>
-                
-                <!-- Date -->
-                <div class="form-section">
-                
-                    <h2>3. Choose a Date</h2>
-                
-                    <label for="date">Appointment Date</label>
-                
-                    <input
-                        type="date"
-                        id="date"
-                        name="date"
-                        required
-                    >
-                
-                </div>
+                </section>
 
+                <!-- 2. Services (database driven) -->
+                <section class="form-section booking-panel">
+                    <div class="booking-section-heading">
+                        <span class="booking-step" aria-hidden="true">02</span>
+                        <div>
+                            <h2>Choose Your Services</h2>
+                            <p class="form-description">Build your own wash. Select as many services as you need.</p>
+                        </div>
+                    </div>
+                    <div class="booking-service-grid">
+                        {% for service in available_services %}
+                            <label class="service-option">
+                                <input type="checkbox" name="service" value="{{ service.code }}"
+                                       data-price="{{ service.price_cents }}" data-duration="{{ service.duration_minutes }}"
+                                       class="service-checkbox" {% if service.code in preselected_services %}checked{% endif %}>
+                                <div class="service-card-content">
+                                    <div class="service-image-container">
+                                        {% with image_path="images/services/"|add:service.code|add:".jpeg" %}
+                                            <img src="{% static image_path %}" alt="" class="service-image" loading="lazy">
+                                        {% endwith %}
+                                        <span class="service-selection-indicator" aria-hidden="true">✓</span>
+                                    </div>
+                                    <div class="service-details">
+                                        <strong class="service-name">{{ service.name }}</strong>
+                                        <div class="service-card-meta">
+                                            <span class="service-price">${{ service.price_dollars|floatformat:2 }}</span>
+                                            <small class="service-duration">{{ service.duration_minutes }} min</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        {% empty %}
+                            <p>No services are currently available.</p>
+                        {% endfor %}
+                    </div>
+                </section>
 
-                <!-- Time -->
-                        <div class="form-section">
-                        
-                            <h2>4. Choose a Time</h2>
-                        
+                <!-- 3. Scheduling -->
+                <section class="form-section booking-panel">
+                    <div class="booking-section-heading">
+                        <span class="booking-step" aria-hidden="true">03</span>
+                        <div>
+                            <h2>Choose Your Date &amp; Time</h2>
+                            <p class="form-description">Find an available time that works for your schedule.</p>
+                        </div>
+                    </div>
+                    <div class="booking-fields">
+                        <div>
+                            <label for="date">Appointment Date</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+                        <div>
                             <label for="time">Available Time</label>
-                        
-                            <select
-                        id="time"
-                        name="time"
-                        data-url="{% url 'available_booking_slots' %}"
-                        required
-                        disabled
-        >
-            <option value="">
-                Select services and a date first
-            </option>
-        </select>
+                            <select id="time" name="time" data-url="{% url 'available_booking_slots' %}" required disabled>
+                                <option value="">Select services and a date first</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p id="availability-message" class="availability-note" aria-live="polite">Choose your services and date to see available times.</p>
+                </section>
 
-                    <p
-                        id="availability-message"
-                        class="availability-note"
-                        aria-live="polite"
-                    >
-                        Choose your services and date to see available times.
-                    </p>
-
-                </div>
-
-                                <!-- AI Appointment Recommendation -->
-                <div
-                    class="form-section"
-                    id="ai-recommendation-section"
-                    data-url="{% url 'ai_booking_recommendation' %}"
-                >
-                    <h2>✨ CleanRide AI Assistant</h2>
-
-                    <p class="form-description">
-                        Need help choosing an appointment time?
-                        Let our AI assistant recommend an available
-                        time based on your selected services.
-                    </p>
-                
-                    <button
-                        type="button"
-                        id="ai-recommend-button"
-                        class="booking-button"
-                    >
-                        ✨ Get AI Recommendation
-                    </button>
-                
-                    <div
-                        id="ai-recommendation-result"
-                        hidden
-                        aria-live="polite"
-                    >
+                <!-- Optional Gemini assistant -->
+                <section class="form-section booking-panel booking-ai-panel" id="ai-recommendation-section" data-url="{% url 'ai_booking_recommendation' %}">
+                    <div class="booking-section-heading">
+                        <span class="booking-step booking-ai-icon" aria-hidden="true">✦</span>
+                        <div>
+                            <span class="booking-ai-label">SMART SCHEDULING · GEMINI</span>
+                            <h2>CleanRide AI Assistant</h2>
+                            <p class="form-description">Need help choosing a time? Get a recommendation based on your selected services and available appointments.</p>
+                        </div>
+                    </div>
+                    <button type="button" id="ai-recommend-button" class="booking-button" disabled>✨ Get AI Recommendation</button>
+                    <div id="ai-recommendation-result" hidden aria-live="polite">
                         <h3>Recommended Appointment</h3>
-                
-                        <p>
-                            <strong>Suggested Time:</strong>
-                            <span id="ai-recommended-time"></span>
-                        </p>
-                    
+                        <p><strong>Suggested Time:</strong> <span id="ai-recommended-time"></span></p>
                         <p id="ai-recommendation-reason"></p>
-                    
-                        <button
-                            type="button"
-                            id="ai-use-time-button"
-                            class="booking-button"
-                        >
-                            Use This Time
-                        </button>
+                        <button type="button" id="ai-use-time-button" class="booking-button">Use This Time</button>
                     </div>
-                
-                    <p
-                        id="ai-recommendation-error"
-                        class="availability-note"
-                        role="status"
-                        hidden
-                    ></p>
-                </div>
-                
-                
-                <!-- Appointment Summary -->
-                <div class="appointment-summary">
-                
+                    <p id="ai-recommendation-error" class="availability-note" role="status" hidden></p>
+                </section>
+
+                <!-- 4. Customer information -->
+                <section class="form-section booking-panel">
+                    <div class="booking-section-heading">
+                        <span class="booking-step" aria-hidden="true">04</span>
+                        <div>
+                            <h2>Customer Information</h2>
+                            {% if user.is_authenticated %}
+                                <p class="form-description">Your saved account information will be used.</p>
+                            {% else %}
+                                <p class="form-description">Enter your contact information for this appointment.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <div class="booking-account-details">
+                            <span class="booking-account-icon" aria-hidden="true">✓</span>
+                            <div>
+                                <strong>Booking as: {{ user.first_name }} {{ user.last_name }}</strong>
+                                <p>{{ user.email }}</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="booking-fields">
+                            <div>
+                                <label for="first-name">First Name</label>
+                                <input type="text" id="first-name" name="first_name" placeholder="Enter your first name" autocomplete="given-name" required>
+                            </div>
+                            <div>
+                                <label for="last-name">Last Name</label>
+                                <input type="text" id="last-name" name="last_name" placeholder="Enter your last name" autocomplete="family-name" required>
+                            </div>
+                            <div>
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" placeholder="Enter your email" autocomplete="email" required>
+                            </div>
+                            <div>
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" autocomplete="tel" required>
+                            </div>
+                        </div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <!-- Live summary stays inside the same POST form -->
+            <aside class="booking-sidebar">
+                <div class="appointment-summary booking-panel">
+                    <span class="booking-eyebrow">YOUR CLEANRIDE</span>
                     <h2>Appointment Summary</h2>
-                
-                    <div class="summary-row">
-                        <span>Services</span>
-                        <span id="summary-services">
-                            No services selected
-                        </span>
+                    <p class="booking-summary-intro">Review your selections before continuing.</p>
+                    <div class="booking-summary-vehicle">
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M8 23l4-10a5 5 0 014-3h16a5 5 0 014 3l4 10M8 23h32a3 3 0 013 3v9H5v-9a3 3 0 013-3zM9 35v4h6v-4m18 0v4h6v-4M10 29h5m18 0h5"/>
+                        </svg>
+                        <div><span>YOUR VEHICLE</span><strong id="summary-vehicle">No vehicle selected</strong></div>
                     </div>
-                
-                    <div class="summary-row">
-                        <span>Estimated Duration</span>
-                        <span id="summary-duration">
-                            0 minutes
-                        </span>
+                    <div class="booking-summary-services">
+                        <h3>Selected Services</h3>
+                        <div id="summary-services" aria-live="polite">No services selected</div>
                     </div>
-                
-                    <div class="summary-row total">
-                        <span>Total</span>
-                        <span id="summary-price">
-                            $0.00
-                        </span>
-                    </div>
-
-</div>
-
-
-                <!-- Submit -->
-                <button
-                    type="submit"
-                    class="booking-button"
-                >
-                    Continue to Confirmation
-                </button>
-
-            </form>
-
-        </section>
-
-    </main>
-    <script src="{% static 'js/booking.js' %}" defer></script>
-    
-
+                    <div class="summary-row"><span>Estimated Duration</span><strong id="summary-duration">0 minutes</strong></div>
+                    <div class="summary-row"><span>Appointment Date</span><strong id="summary-date">Not selected</strong></div>
+                    <div class="summary-row"><span>Appointment Time</span><strong id="summary-time">Not selected</strong></div>
+                    <div class="summary-row total"><span>Estimated Total</span><strong id="summary-price" aria-live="polite">$0.00</strong></div>
+                    <button type="submit" class="booking-button booking-submit" {% if user.is_authenticated and not customer_vehicles %}disabled{% endif %}>Continue to Confirmation <span aria-hidden="true">→</span></button>
+                    <p class="booking-summary-note">Review your details before confirming your appointment.</p>
+                </div>
+            </aside>
+        </form>
+    </section>
+</main>
+<script src="{% static 'js/booking.js' %}" defer></script>
 {% endblock %}
